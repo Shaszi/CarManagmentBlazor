@@ -1,0 +1,132 @@
+@page "/login"
+@rendermode InteractiveServer
+@inject IAuthService AuthService
+
+<PageTitle>Logowanie — API</PageTitle>
+
+<h2 class="mb-4">🔐 Logowanie (JWT)</h2>
+
+<div class="row">
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+
+                @if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <div class="alert alert-danger">@errorMessage</div>
+                }
+
+                @if (token != null)
+                {
+                    <div class="alert alert-success">
+                        <strong>✅ Zalogowano jako: @loggedUser</strong>
+                    </div>
+                    <label class="form-label fw-bold">Twój token JWT:</label>
+                    <textarea class="form-control font-monospace mb-3" rows="6" readonly>@token</textarea>
+                    <p class="text-muted small">
+                        Skopiuj token i użyj go w nagłówku HTTP:<br />
+                        <code>Authorization: Bearer &lt;token&gt;</code>
+                    </p>
+                    <button class="btn btn-outline-secondary" @onclick="Logout">Wyloguj</button>
+                }
+                else
+                {
+                    <EditForm Model="loginModel" OnValidSubmit="DoLogin">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary class="alert alert-warning" />
+
+                        <div class="mb-3">
+                            <label class="form-label">Login</label>
+                            <InputText class="form-control" @bind-Value="loginModel.Username" autocomplete="username" />
+                            <ValidationMessage For="() => loginModel.Username" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Hasło</label>
+                            <InputText type="password" class="form-control" @bind-Value="loginModel.Password" autocomplete="current-password" />
+                            <ValidationMessage For="() => loginModel.Password" />
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100" disabled="@isLoading">
+                            @if (isLoading) { <span class="spinner-border spinner-border-sm me-2"></span> }
+                            Zaloguj się
+                        </button>
+                    </EditForm>
+
+                    <hr />
+                    <p class="text-muted small mb-1"><strong>Konta demo:</strong></p>
+                    <ul class="text-muted small">
+                        <li>login: <code>admin</code> | hasło: <code>admin123</code> → rola Admin</li>
+                        <li>login: <code>user</code>  | hasło: <code>user123</code>  → rola User</li>
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-header">Jak używać tokenu JWT z API?</div>
+            <div class="card-body font-monospace small">
+                <p><strong>1. Zaloguj się (POST):</strong></p>
+                <pre class="bg-light p-2 rounded">POST /api/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin123"
+}</pre>
+
+                <p><strong>2. Dodaj samochód z tokenem (POST):</strong></p>
+                <pre class="bg-light p-2 rounded">POST /api/car
+Authorization: Bearer &lt;twój_token&gt;
+Content-Type: application/json
+
+{
+  "brand": "Honda",
+  "model": "Civic",
+  "year": 2023,
+  "price": 95000,
+  "mileage": 5000,
+  "color": "Niebieski",
+  "fuelType": "Benzyna"
+}</pre>
+
+                <p><strong>3. Pobierz listę (GET — bez tokenu):</strong></p>
+                <pre class="bg-light p-2 rounded">GET /api/car
+GET /api/car?brand=BMW&yearFrom=2019&maxPrice=150000</pre>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private readonly LoginRequest loginModel = new();
+    private string? token;
+    private string? loggedUser;
+    private string? errorMessage;
+    private bool isLoading;
+
+    private async Task DoLogin()
+    {
+        isLoading = true;
+        errorMessage = null;
+
+        token = await AuthService.LoginAsync(loginModel.Username, loginModel.Password);
+
+        if (token == null)
+            errorMessage = "Nieprawidłowy login lub hasło.";
+        else
+            loggedUser = loginModel.Username;
+
+        isLoading = false;
+    }
+
+    private void Logout()
+    {
+        token = null;
+        loggedUser = null;
+        loginModel.Username = string.Empty;
+        loginModel.Password = string.Empty;
+    }
+}

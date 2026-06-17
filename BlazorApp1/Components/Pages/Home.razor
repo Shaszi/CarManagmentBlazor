@@ -1,0 +1,49 @@
+@page "/"
+
+<PageTitle>CarApp — Strona główna</PageTitle>
+
+<h2>🚗 CarApp — Giełda Samochodów</h2>
+<p class="lead">Aplikacja demonstracyjna ASP.NET Core + Blazor Server + Entity Framework + JWT</p>
+
+<div class="row row-cols-1 row-cols-md-3 g-4 mt-2">
+    <div class="col">
+        <div class="card h-100 border-primary">
+            <div class="card-body">
+                <h5 class="card-title">🗄️ Samochody</h5>
+                <p class="card-text">Przeglądaj, dodawaj, edytuj i usuwaj ogłoszenia. Filtruj po marce, roku i cenie.</p>
+                <a href="/cars" class="btn btn-primary">Przejdź do listy</a>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100 border-success">
+            <div class="card-body">
+                <h5 class="card-title">🔐 Logowanie JWT</h5>
+                <p class="card-text">Zaloguj się i otrzymaj token JWT do autoryzacji żądań POST/PUT/DELETE w REST API.</p>
+                <a href="/login" class="btn btn-success">Zaloguj się</a>
+            </div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card h-100 border-secondary">
+            <div class="card-body">
+                <h5 class="card-title">📡 REST API</h5>
+                <p class="card-text">Endpointy dostępne pod <code>/api/car</code> i <code>/api/auth/login</code>.</p>
+                <a href="/login" class="btn btn-outline-secondary">Zobacz przykłady</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<hr class="my-4" />
+
+<h5>Technologie użyte w projekcie</h5>
+<ul>
+    <li><strong>Blazor Server</strong> — interaktywny UI renderowany po stronie serwera</li>
+    <li><strong>Entity Framework Core + SQL Server</strong> — ORM z migracjami, baza danych w Dockerze</li>
+    <li><strong>JWT Bearer Authentication</strong> — tokeny do autoryzacji API</li>
+    <li><strong>Dependency Injection</strong> — <code>ICarService</code>, <code>IAuthService</code> rejestrowane jako <code>Scoped</code></li>
+    <li><strong>Custom Middleware</strong> — <code>RequestLoggingMiddleware</code> loguje każde żądanie z czasem odpowiedzi</li>
+    <li><strong>DataAnnotations</strong> — walidacja modelu po stronie serwera i klienta (Blazor EditForm)</li>
+    <li><strong>REST API</strong> — <code>CarController</code> z pełnym CRUD + filtrowanie przez query string</li>
+</ul>
